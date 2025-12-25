@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norteña - Control de Stock Humahuaca</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌵</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/styles.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <!-- Pantalla de Login -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <h1>Norteña</h1>
+                    <p>Control de Stock - Humahuaca</p>
+                </div>
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label>Usuario</label>
+                        <input type="text" id="loginUser" required placeholder="Ingrese su usuario">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <div id="loginError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary">Ingresar</button>
+                </form>
+                <button type="button" class="btn btn-link" onclick="showRegisterScreen()">
+                    ¿No tenés cuenta? Registrate aquí
+                </button>
+                <div class="login-info">
+                    <small>Usuario demo: admin / Contraseña: 1234</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Registro -->
+    <div id="registerScreen" class="screen">
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <h1>Norteña</h1>
+                    <p>Crear nueva cuenta</p>
+                </div>
+                <form id="registerForm" class="auth-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre *</label>
+                            <input type="text" id="registerFirstName" required placeholder="Nombre">
+                        </div>
+                        <div class="form-group">
+                            <label>Apellido *</label>
+                            <input type="text" id="registerLastName" required placeholder="Apellido">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Usuario *</label>
+                        <input type="text" id="registerUser" required placeholder="Elija un nombre de usuario">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña *</label>
+                        <input type="password" id="registerPassword" required placeholder="Mínimo 4 caracteres">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar Contraseña *</label>
+                        <input type="password" id="registerPasswordConfirm" required placeholder="Repita la contraseña">
+                    </div>
+                    <div id="registerError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary">Crear Cuenta</button>
+                </form>
+                <button type="button" class="btn btn-link" onclick="showLoginScreen()">
+                    ¿Ya tenés cuenta? Inicia sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Principal -->
+    <div id="dashboardScreen" class="screen">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div>
+                    <h1>Norteña - Depósito Humahuaca</h1>
+                    <p id="userGreeting"></p>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Salir
+                </button>
+            </div>
+        </header>
+
+        <!-- Navegación de pestañas -->
+        <div class="tabs-navigation">
+            <button class="tab-btn active" onclick="showTab('stock')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+                Stock
+            </button>
+            <button class="tab-btn" onclick="showTab('orders')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                    <rect x="2" y="9" width="4" height="12"></rect>
+                    <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+                Pedidos a Proveedores
+                <span id="orderBadge" class="badge" style="display: none;">0</span>
+            </button>
+            <button class="tab-btn" onclick="showTab('history')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Historial
+            </button>
+        </div>
+
+        <!-- Tab Stock -->
+        <div id="stockTab" class="tab-content active">
+            <div class="main-content">
+                <!-- Alerta de Stock Bajo -->
+                <div id="lowStockAlert" class="alert-box" style="display: none;">
+                    <div class="alert-content">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <div>
+                            <h3 id="lowStockTitle"></h3>
+                            <div id="lowStockList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #e1a36720;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e1a367" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="totalProducts">0</div>
+                            <div class="stat-label">Total Productos</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #c8593120;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c85931" stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="totalStock">0</div>
+                            <div class="stat-label">Stock Total</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #c8593120;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c85931" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="lowStockCount">0</div>
+                            <div class="stat-label">Stock Bajo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros y acciones -->
+                <div class="table-header">
+                    <div class="table-filters">
+                        <input type="text" id="searchInput" placeholder="Buscar producto..." class="filter-input">
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+                    <div class="table-actions">
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Nuevo Producto
+                        </button>
+                        <button class="btn btn-outline" onclick="exportToExcel()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla de productos -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Stock Mínimo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <tr>
+                                <td colspan="7" class="empty-state">No hay productos registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Pedidos -->
+        <div id="ordersTab" class="tab-content">
+            <div class="main-content">
+                <div class="table-header">
+                    <h2>Pedidos a Proveedores</h2>
+                    <div class="table-actions">
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" onclick="filterOrders('all')">Todos</button>
+                            <button class="filter-btn" onclick="filterOrders('pending')">Pendientes</button>
+                            <button class="filter-btn" onclick="filterOrders('received')">Recibidos</button>
+                            <button class="filter-btn" onclick="filterOrders('cancelled')">Cancelados</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="showNewOrderModal()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Nuevo Pedido
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ordersContainer" class="transfers-container"></div>
+            </div>
+        </div>
+
+        <!-- Tab Historial -->
+        <div id="historyTab" class="tab-content">
+            <div class="main-content">
+                <div class="table-header">
+                    <h2>Historial de Movimientos</h2>
+                    <div class="table-filters">
+                        <input type="text" id="historySearch" placeholder="Buscar..." class="filter-input">
+                        <select id="historyActionFilter" class="filter-select">
+                            <option value="">Todas las acciones</option>
+                            <option value="product_created">Producto creado</option>
+                            <option value="product_updated">Producto actualizado</option>
+                            <option value="product_deleted">Producto eliminado</option>
+                            <option value="stock_change">Cambio de stock</option>
+                            <option value="order_created">Pedido creado</option>
+                            <option value="order_received">Pedido recibido</option>
+                            <option value="order_cancelled">Pedido cancelado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha y Hora</th>
+                                <th>Usuario</th>
+                                <th>Acción</th>
+                                <th>Detalles</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <tr>
+                                <td colspan="4" class="empty-state">No hay movimientos registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Producto -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">Nuevo Producto</h2>
+                <button class="close-btn" onclick="closeProductModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="productForm" class="modal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>SKU *</label>
+                        <input type="text" id="productSku" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del Producto *</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoría *</label>
+                        <select id="productCategory" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Ropa">Ropa</option>
+                            <option value="Calzado">Calzado</option>
+                            <option value="Accesorios">Accesorios</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Proveedor</label>
+                        <input type="text" id="productSupplier">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Stock Inicial *</label>
+                        <input type="number" id="productQuantity" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo *</label>
+                        <input type="number" id="productMinStock" min="0" value="5" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" class="btn btn-outline" onclick="closeProductModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pedido -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="orderModalTitle">Nuevo Pedido a Proveedor</h2>
+                <button class="close-btn" onclick="closeOrderModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="orderForm" class="modal-form">
+                <div class="form-group">
+                    <label>Proveedor *</label>
+                    <input type="text" id="orderSupplier" placeholder="Nombre del proveedor" required>
+                </div>
+
+                <div class="transfer-products-section">
+                    <div class="section-header">
+                        <h3>Productos del Pedido</h3>
+                    </div>
+
+                    <div class="add-product-transfer">
+                        <select id="orderProductSelect" class="product-select">
+                            <option value="">Seleccionar producto...</option>
+                        </select>
+                        <input type="number" id="orderProductQty" min="1" placeholder="Cantidad" class="qty-input">
+                        <button type="button" class="btn btn-accent" onclick="addProductToOrder()">Agregar</button>
+                    </div>
+
+                    <div id="orderProductsList" class="transfer-products-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notas</label>
+                    <textarea id="orderNotes" rows="3" placeholder="Observaciones adicionales (opcional)..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Crear Pedido</button>
+                    <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Recibir Pedido -->
+    <div id="receiveOrderModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Recibir Pedido</h2>
+                <button class="close-btn" onclick="closeReceiveOrderModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-form">
+                <div id="receiveOrderInfo" class="transfer-info"></div>
+
+                <div class="receive-products-section">
+                    <h3>Confirmar Cantidades Recibidas</h3>
+                    <div id="receiveOrderProductsList" class="receive-products-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <textarea id="receiveOrderNotes" rows="3" placeholder="Agregar comentarios sobre la recepción (opcional)..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="confirmReceiveOrder()">Confirmar Recepción</button>
+                    <button class="btn btn-outline" onclick="closeReceiveOrderModal()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
